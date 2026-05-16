@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 本周词汇 Recap</title>
+<style>
+:root{--green:#58CC02;--green-dk:#46a302;--green-lt:#d7f5a0;--red:#FF4B4B;--red-lt:#ffd4d4;--blue:#1CB0F6;--blue-dk:#1899d6;--yellow:#FFD900;--yellow-lt:#fff3a3;--border:#e5e5e5;--text:#3c3c3c;--muted:#afafaf;--white:#fff;--r:14px;--rlg:20px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#f0faf0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 0 60px;}
+.hdr{width:100%;max-width:600px;padding:24px 24px 0;display:flex;align-items:center;gap:16px;}
+.close-btn{width:36px;height:36px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.close-btn:hover{background:var(--border);}
+.prog-track{flex:1;height:18px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),#89e219);border-radius:99px;transition:width .5s cubic-bezier(.34,1.56,.64,1);}
+.lives{display:flex;gap:4px;flex-shrink:0;}
+.heart{font-size:22px;transition:transform .3s,opacity .3s;}
+.heart.lost{opacity:.25;transform:scale(.8);}
+.screen{width:100%;max-width:600px;padding:0 24px;margin-top:28px;}
+.q-label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.q-title{font-size:20px;font-weight:700;color:var(--text);line-height:1.45;margin-bottom:24px;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.opt{background:var(--white);border:2.5px solid var(--border);border-radius:var(--r);padding:14px 16px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;line-height:1.4;transition:border-color .15s,background .15s,transform .1s;box-shadow:0 2px 0 rgba(0,0,0,.08);}
+.opt:hover:not(:disabled){border-color:var(--blue);transform:translateY(-1px);}
+.opt.correct{border-color:var(--green);background:var(--green-lt);color:var(--green-dk);animation:popIn .35s cubic-bezier(.34,1.56,.64,1);}
+.opt.wrong{border-color:var(--red);background:var(--red-lt);color:var(--red);animation:shake .4s ease;}
+.opt.reveal{border-color:var(--green);background:var(--green-lt);color:var(--green-dk);}
+.fb{border-radius:var(--r);padding:16px 18px;margin-bottom:16px;display:flex;align-items:flex-start;gap:14px;animation:slideUp .3s ease;}
+.fb.ok{background:var(--green-lt);border:2px solid var(--green);}
+.fb.err{background:var(--red-lt);border:2px solid var(--red);}
+.fb-ico{font-size:26px;line-height:1;flex-shrink:0;margin-top:2px;}
+.fb-title{font-size:15px;font-weight:700;margin-bottom:4px;}
+.fb.ok .fb-title{color:var(--green-dk);}
+.fb.err .fb-title{color:var(--red);}
+.fb-hint{font-size:13.5px;color:var(--text);line-height:1.5;}
+.btn{width:100%;padding:16px;border-radius:var(--r);border:none;font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:transform .1s,box-shadow .1s;font-family:inherit;}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green-dk);}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--green-dk);}
+.btn-green:active{transform:translateY(2px);box-shadow:0 3px 0 var(--green-dk);}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--blue-dk);}
+.btn-blue:hover{transform:translateY(-1px);}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 5px 0 #c03;}
+.streak-banner{background:linear-gradient(135deg,#fff8e1,#fffde7);border:2.5px solid var(--yellow);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px;animation:slideUp .4s ease;}
+.streak-fire{font-size:26px;}
+.streak-txt{font-size:14px;font-weight:700;color:#7a5800;}
+.streak-sub{font-size:11px;color:#c89500;}
+.wc-wrap{perspective:1000px;margin-bottom:22px;}
+.wc{position:relative;width:100%;min-height:190px;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+.wc.flipped{transform:rotateY(180deg);}
+.wc-front,.wc-back{position:absolute;inset:0;background:var(--white);border:2.5px solid var(--border);border-radius:var(--rlg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;backface-visibility:hidden;box-shadow:0 6px 0 rgba(0,0,0,.08);min-height:190px;}
+.wc-back{transform:rotateY(180deg);background:#f0fdf0;border-color:var(--green);}
+.wc-word{font-size:30px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.wc-pron{font-size:13px;color:var(--muted);margin-bottom:10px;}
+.wc-tap{font-size:13px;color:var(--muted);}
+.wc-meaning{font-size:20px;font-weight:700;color:var(--green-dk);margin-bottom:10px;text-align:center;}
+.wc-example{font-size:13px;color:#666;font-style:italic;text-align:center;line-height:1.6;}
+.wc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.wc-know{padding:14px;border-radius:var(--r);border:2.5px solid var(--green);background:var(--green-lt);color:var(--green-dk);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(88,204,2,.3);font-family:inherit;}
+.wc-nope{padding:14px;border-radius:var(--r);border:2.5px solid var(--border);background:var(--white);color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.08);font-family:inherit;}
+.divider{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;margin:16px 0 12px;display:flex;align-items:center;gap:10px;}
+.divider::before,.divider::after{content:'';flex:1;height:1.5px;background:var(--border);}
+.start-wrap{text-align:center;padding:36px 24px;}
+.start-owl{font-size:76px;display:block;margin-bottom:14px;animation:bounce 1.2s ease infinite alternate;}
+.start-title{font-size:26px;font-weight:800;color:var(--text);margin-bottom:8px;}
+.start-sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.5;}
+.lesson-cards{display:grid;gap:10px;margin-bottom:24px;}
+.lc{background:var(--white);border:2.5px solid var(--border);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 0 rgba(0,0,0,.08);}
+.lc-ico{font-size:26px;}
+.lc-title{font-size:14px;font-weight:700;color:var(--text);}
+.lc-sub{font-size:12px;color:var(--muted);}
+.lc-count{margin-left:auto;background:#f3f3f3;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.results-wrap{text-align:center;padding:20px 0;}
+.results-owl{font-size:68px;display:block;margin-bottom:14px;animation:bounce .8s ease infinite alternate;}
+.results-title{font-size:26px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.results-sub{font-size:14px;color:var(--muted);margin-bottom:22px;}
+.xp-badge{display:inline-flex;align-items:center;gap:6px;background:var(--yellow-lt);border:2px solid var(--yellow);border-radius:99px;padding:4px 16px;font-size:14px;font-weight:800;color:#7a5800;margin-bottom:18px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat{background:var(--white);border:2.5px solid var(--border);border-radius:var(--r);padding:14px 8px;box-shadow:0 2px 0 rgba(0,0,0,.06);}
+.stat-num{font-size:26px;font-weight:800;margin-bottom:4px;}
+.stat-num.g{color:var(--green-dk);}
+.stat-num.b{color:var(--blue);}
+.stat-num.y{color:#c89500;}
+.stat-lbl{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.missed-sec{text-align:left;margin-bottom:20px;}
+.missed-ttl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;}
+.missed-chip{display:inline-block;background:var(--red-lt);border:1.5px solid var(--red);border-radius:99px;padding:4px 14px;font-size:13px;font-weight:600;color:var(--red);margin:3px;}
+#xp-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:var(--yellow);color:#7a5800;font-size:20px;font-weight:800;padding:10px 26px;border-radius:99px;box-shadow:0 5px 0 #c89500,0 0 0 5px rgba(255,217,0,.3);z-index:1000;pointer-events:none;opacity:0;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .4s;}
+#xp-pop.show{transform:translate(-50%,-120%) scale(1);opacity:1;}
+#xp-pop.hide{transform:translate(-50%,-160%) scale(.8);opacity:0;}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+.hidden{display:none!important;}
+@keyframes popIn{0%{transform:scale(.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+<canvas id="cvs"></canvas>
+<div id="xp-pop">+10 XP</div>
+
+<div id="s-start" class="screen">
+  <div class="start-wrap">
+    <span class="start-owl">🦉</span>
+    <div class="start-title">本周词汇 Recap！</div>
+    <div class="start-sub">三份词汇单 &middot; 17 道题 &middot; 一起来检验这周的成果吧～</div>
+    <div class="lesson-cards">
+      <div class="lc"><span class="lc-ico">📈</span><div><div class="lc-title">能源 &amp; 市场词汇</div><div class="lc-sub">经济 / 油市术语</div></div><span class="lc-count">13 题选择</span></div>
+      <div class="lc"><span class="lc-ico">🛒</span><div><div class="lc-title">电商 &amp; 平台词汇</div><div class="lc-sub">eBay / 市场术语</div></div><span class="lc-count">含在选择中</span></div>
+      <div class="lc"><span class="lc-ico">🧬</span><div><div class="lc-title">医学 &amp; 认知词汇</div><div class="lc-sub">单词卡巩固</div></div><span class="lc-count">4 张单词卡</span></div>
+    </div>
+    <button class="btn btn-green" id="btn-start" style="font-size:18px;padding:18px;">开始练习！🚀</button>
+  </div>
+</div>
+
+<div id="s-quiz" class="hidden">
+  <div class="hdr">
+    <button class="close-btn" id="btn-close">&#x2715;</button>
+    <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="lives" id="lives"></div>
+  </div>
+  <div class="screen" id="qbody"></div>
+</div>
+
+<div id="s-results" class="hidden">
+  <div class="screen">
+    <div class="results-wrap">
+      <span class="results-owl" id="r-owl">🥳</span>
+      <div class="results-title" id="r-title">太棒了！</div>
+      <div class="results-sub" id="r-sub">本周词汇全部搞定！</div>
+      <div class="xp-badge">&#x26A1; <span id="r-xp">0</span> XP 获得</div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-num g" id="r-correct">0</div><div class="stat-lbl">&#x2705; 答对</div></div>
+        <div class="stat"><div class="stat-num b" id="r-wc">0</div><div class="stat-lbl">&#x1F0CF; 认识单词</div></div>
+        <div class="stat"><div class="stat-num y" id="r-pct">0%</div><div class="stat-lbl">&#x1F4CA; 正确率</div></div>
+      </div>
+      <div id="r-missed" class="missed-sec"></div>
+      <button class="btn btn-blue" id="btn-restart" style="margin-bottom:12px;">再来一遍 🔄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var MC = [
+  { label:'情境填空', q:'Oil prices ___ after the closure of the strait was announced.', opts:['surged','spiked','idled','docked'], ans:1, ok:'Spike ✓', hint:'spike v. 急剧上升，比 surge 更强调突然性' },
+  { label:'中文找词', q:'股价与经济现实之间的脱节越来越严重，哪个词是 disconnect 的中文含义？', opts:['disruption 扰乱','impasse 僵局','disconnect 脱节','stupor 麻木'], ans:2, ok:'Disconnect ✓', hint:'disconnect n. 脱节 / 脱轨' },
+  { label:'情境单选', q:'The peace talks have reached a political ___. 和平谈判陷入了……', opts:['frenzy','leverage','impasse','revival'], ans:2, ok:'Impasse ✓', hint:'impasse n. 僵局，法语借词，读 /ˈɪmpæs/' },
+  { label:'习语辨义', q:'哪个短语的意思是"掌握所有王牌，处于绝对优势"？', opts:['step in','hunker down','holds all the cards','nail down'], ans:2, ok:'Holds all the cards ✓', hint:'holds all the cards — 掌握所有主动权' },
+  { label:'情境填空', q:'The union used the upcoming strike as ___ in the wage dispute.', opts:['disruption','leverage','capacity','eradication'], ans:1, ok:'Leverage ✓', hint:'leverage n. 筹码；谈判影响力，也可作动词' },
+  { label:'词义判断', q:'"She was ___ to admit she had made a terrible mistake." 她不愿意……', opts:['bullish','loth','rudderless','fearsome'], ans:1, ok:'Loth ✓', hint:'loth / loath adj. 不愿意的，同 reluctant' },
+  { label:'经济术语', q:'高油价让消费者永久放弃开车，这个经济现象叫什么？', opts:['supply shock','inflationary shock','demand destruction','animal spirits'], ans:2, ok:'Demand destruction ✓', hint:'demand destruction n. 需求破坏，价格过高导致需求永久消失' },
+  { label:'词义辨析', q:'"The mothballed factory will be reactivated." mothballed 是什么意思？', opts:['满负荷运转的','封存的 / 搁置的','满载货物的','正在重建的'], ans:1, ok:'Mothballed ✓', hint:'mothballed adj. 封存的；无限期搁置的，来自防蛀剂 mothball' },
+  { label:'情境填空', q:'The crisis could ___ long-needed reforms in the industry.', opts:['supplant','constrain','catalyse','tolerate'], ans:2, ok:'Catalyse ✓', hint:'catalyse v. 促成；催化，来自化学 catalyst' },
+  { label:'同义替换', q:'"Renewable energy aims to ___ fossil fuels." 可再生能源旨在……化石燃料？', opts:['supplant','loom','idle','constrain'], ans:0, ok:'Supplant ✓', hint:'supplant v. 取代，比 replace 更正式，含竞争含义' },
+  { label:'情境填空', q:'A bidding war ___ after the item was listed. 物品上架后随即……', opts:['stabilised','ensued','mounted','spiked'], ans:1, ok:'Ensued ✓', hint:'ensue v. 随即发生；随之而来' },
+  { label:'词义辨析', q:'"Customers left for bigger rivals and ___ marketplaces." 顾客流失到……市场？', opts:['buzzy','bullish','niche','princely'], ans:2, ok:'Niche ✓', hint:'niche adj. 小众的；细分领域的，读 /niːʃ/' },
+  { label:'网络热词', q:'哪个词的意思是"热度超高的 / 爆红的 / 引起热议的"？', opts:['frenzy','buzzy','humble','princely'], ans:1, ok:'Buzzy ✓', hint:'buzzy adj. 热度超高的，形容某平台或产品正在爆红' }
+];
+
+var WC = [
+  { word:'epigenetic', pron:'/ˌepɪdʒɪˈnetɪk/', meaning:'表观遗传的，表观基因的', ex:'Epigenetic modifications alter gene expression without changing the DNA sequence itself.' },
+  { word:'in principle', pron:'/ɪn ˈprɪnsəpəl/', meaning:'原则上（并不保证实际执行）', ex:'In principle, the plan sounds great, but execution will be difficult.' },
+  { word:'second-guess', pron:'/ˈsekənd ɡes/', meaning:'事后批评；马后炮地评判', ex:"It's easy to second-guess the manager's decision after the game is over." },
+  { word:'meet the threshold of', pron:'', meaning:'达到……的门槛 / 满足……的标准', ex:'The proposal failed to meet the threshold of scientific rigour required by the committee.' }
+];
+
+var S = { phase:'mc', mcIdx:0, wcIdx:0, lives:3, xp:0, streak:0, mcCorrect:0, wcKnow:0, missed:[], answered:false, selOpt:null, flipped:false };
+
+var cvs = document.getElementById('cvs');
+var ctx = cvs.getContext('2d');
+var parts = [];
+function resizeCvs(){ cvs.width=window.innerWidth; cvs.height=window.innerHeight; }
+resizeCvs(); window.addEventListener('resize',resizeCvs);
+var COLS=['#58CC02','#FFD900','#FF4B4B','#1CB0F6','#CE82FF','#FF9600'];
+function boom(x,y){
+  for(var i=0;i<45;i++){
+    parts.push({ x:x,y:y,vx:(Math.random()-.5)*11,vy:-(Math.random()*8+4),sz:Math.random()*8+4,col:COLS[Math.floor(Math.random()*COLS.length)],rot:Math.random()*360,rv:(Math.random()-.5)*12,a:1,rect:Math.random()>.5 });
+  }
+}
+function drawParts(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts=parts.filter(function(p){return p.a>0.01;});
+  parts.forEach(function(p){
+    p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;p.a-=.018;
+    ctx.save();ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.col;
+    ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+    if(p.rect){ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*.5);}else{ctx.beginPath();ctx.arc(0,0,p.sz/2,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+  });
+  requestAnimationFrame(drawParts);
+}
+drawParts();
+
+function showXP(n){
+  var el=document.getElementById('xp-pop');
+  el.textContent='+'+n+' XP';
+  el.className='show';
+  setTimeout(function(){el.className='hide';},950);
+}
+
+function updateProg(){
+  var total=MC.length+WC.length,done=0;
+  if(S.phase==='mc')done=S.mcIdx;
+  else if(S.phase==='wc')done=MC.length+S.wcIdx;
+  else done=total;
+  document.getElementById('prog').style.width=(done/total*100)+'%';
+}
+
+function renderLives(){
+  var row=document.getElementById('lives');
+  row.innerHTML='';
+  for(var i=0;i<3;i++){
+    var h=document.createElement('span');
+    h.className='heart'+(i>=S.lives?' lost':'');
+    h.id='h'+i;h.textContent='❤️';
+    row.appendChild(h);
+  }
+}
+
+function loseHeart(){
+  var idx=S.lives;
+  var h=document.getElementById('h'+idx);
+  if(h){setTimeout(function(){h.classList.add('lost');},200);}
+}
+
+function render(){
+  updateProg();
+  if(S.phase==='mc')renderMC();
+  else if(S.phase==='wc')renderWC();
+  else showResults();
+}
+
+function renderMC(){
+  if(S.mcIdx>=MC.length){S.phase='wc';render();return;}
+  var q=MC[S.mcIdx];
+  var body=document.getElementById('qbody');
+  var opts=q.opts.map(function(opt,i){
+    var cls='opt';
+    if(S.answered){if(i===q.ans)cls+=' reveal';else if(i===S.selOpt)cls+=' wrong';}
+    return '<button class="'+cls+'"'+(S.answered?' disabled':'')+' data-i="'+i+'">'+opt+'</button>';
+  }).join('');
+  var streak='';
+  if(S.streak>=3&&!S.answered){
+    streak='<div class="streak-banner"><span class="streak-fire">🔥</span><div><div class="streak-txt">'+S.streak+' 连对！</div><div class="streak-sub">保持住！</div></div></div>';
+  }
+  var fb='';
+  if(S.answered){
+    var ok=S.selOpt===q.ans;
+    fb='<div class="fb '+(ok?'ok':'err')+'"><span class="fb-ico">'+(ok?'✅':'❌')+'</span><div><div class="fb-title">'+(ok?q.ok:'答错啦！')+'</div><div class="fb-hint">'+q.hint+'</div></div></div>';
+  }
+  var btnLabel=S.mcIdx+1<MC.length?'继续 →':'进入单词卡 🃏';
+  var btnCls=S.answered?(S.selOpt===q.ans?'btn-green':'btn-red'):'btn-green';
+  body.innerHTML=streak+
+    '<div class="q-label">'+q.label+'</div>'+
+    '<div class="q-title">'+q.q+'</div>'+
+    '<div class="options" id="opts-grid">'+opts+'</div>'+
+    fb+
+    (S.answered?'<button class="btn '+btnCls+'" id="btn-next">'+btnLabel+'</button>':'');
+  var grid=document.getElementById('opts-grid');
+  if(grid){
+    grid.addEventListener('click',function(e){
+      var btn=e.target;
+      while(btn&&btn!==grid){if(btn.dataset&&btn.dataset.i!==undefined)break;btn=btn.parentNode;}
+      if(btn&&btn.dataset&&btn.dataset.i!==undefined&&!S.answered)pickOpt(parseInt(btn.dataset.i,10));
+    });
+  }
+  var nb=document.getElementById('btn-next');
+  if(nb)nb.addEventListener('click',nextMC);
+}
+
+function pickOpt(i){
+  if(S.answered)return;
+  var q=MC[S.mcIdx];
+  S.selOpt=i;S.answered=true;
+  if(i===q.ans){
+    S.mcCorrect++;S.streak++;S.xp+=10;
+    showXP(10);boom(window.innerWidth/2,window.innerHeight/2);
+  }else{
+    S.lives=Math.max(0,S.lives-1);S.streak=0;
+    S.missed.push(q.opts[q.ans]);loseHeart();
+  }
+  render();
+}
+
+function nextMC(){S.mcIdx++;S.answered=false;S.selOpt=null;render();}
+
+function renderWC(){
+  if(S.wcIdx>=WC.length){S.phase='done';render();return;}
+  var q=WC[S.wcIdx];
+  var body=document.getElementById('qbody');
+  body.innerHTML=
+    '<div class="divider">单词卡模式</div>'+
+    '<div class="q-label">点击翻转查看释义</div>'+
+    '<div class="wc-wrap"><div class="wc" id="wc-card">'+
+      '<div class="wc-front">'+
+        '<div class="wc-word">'+q.word+'</div>'+
+        (q.pron?'<div class="wc-pron">'+q.pron+'</div>':'')+
+        '<div class="wc-tap">👆 点我翻转</div>'+
+      '</div>'+
+      '<div class="wc-back">'+
+        '<div class="wc-meaning">'+q.meaning+'</div>'+
+        '<div class="wc-example">"'+q.ex+'"</div>'+
+      '</div>'+
+    '</div></div>'+
+    '<div id="wc-act" class="hidden">'+
+      '<div class="wc-btns">'+
+        '<button class="wc-know" id="btn-know">✅ 我认识</button>'+
+        '<button class="wc-nope" id="btn-nope">🔄 再背背</button>'+
+      '</div>'+
+    '</div>';
+  S.flipped=false;
+  document.getElementById('wc-card').addEventListener('click',function(){
+    S.flipped=!S.flipped;
+    var c=document.getElementById('wc-card');
+    var a=document.getElementById('wc-act');
+    if(S.flipped){c.classList.add('flipped');a.classList.remove('hidden');}
+    else{c.classList.remove('flipped');a.classList.add('hidden');}
+  });
+  document.getElementById('btn-know').addEventListener('click',function(){wcAns(true);});
+  document.getElementById('btn-nope').addEventListener('click',function(){wcAns(false);});
+}
+
+function wcAns(known){
+  if(known){S.wcKnow++;S.xp+=5;showXP(5);boom(window.innerWidth/2,window.innerHeight/3);}
+  S.wcIdx++;render();
+}
+
+function showResults(){
+  document.getElementById('s-quiz').classList.add('hidden');
+  document.getElementById('s-results').classList.remove('hidden');
+  var total=MC.length;
+  var pct=Math.round(S.mcCorrect/total*100);
+  var owl='🥳',title='完美！词汇王！',sub='本周所有词汇全部掌握！';
+  if(pct<85&&pct>=60){owl='👍';title='做得不错！';sub='还有几个词可以再巩固一下～';}
+  if(pct<60){owl='💪';title='继续加油！';sub='多复习几遍，下次一定行！';}
+  document.getElementById('r-owl').textContent=owl;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-sub').textContent=sub;
+  document.getElementById('r-correct').textContent=S.mcCorrect+'/'+total;
+  document.getElementById('r-wc').textContent=S.wcKnow+'/'+WC.length;
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-xp').textContent=S.xp;
+  if(S.missed.length>0){
+    var html='<div class="missed-ttl">需要复习 📌</div>';
+    S.missed.forEach(function(w){html+='<span class="missed-chip">'+w+'</span>';});
+    document.getElementById('r-missed').innerHTML=html;
+  }
+  if(pct>=70){
+    setTimeout(function(){boom(window.innerWidth*.3,window.innerHeight*.4);boom(window.innerWidth*.7,window.innerHeight*.4);},300);
+    setTimeout(function(){boom(window.innerWidth/2,window.innerHeight*.3);},650);
+  }
+}
+
+document.getElementById('btn-start').addEventListener('click',function(){
+  document.getElementById('s-start').classList.add('hidden');
+  document.getElementById('s-quiz').classList.remove('hidden');
+  renderLives();render();
+});
+document.getElementById('btn-close').addEventListener('click',function(){
+  if(confirm('退出练习？'))location.reload();
+});
+document.getElementById('btn-restart').addEventListener('click',function(){location.reload();});
+</script>
+</body>
+</html>
